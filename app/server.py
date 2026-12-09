@@ -26,10 +26,13 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/stats")
+def stats():
+    return tutor.stats
+
+
 @app.post("/tutor")
 def answer(req: TutorRequest):
+    # Tutor.answer всегда возвращает валидный ответ: при сбое модели — шаблон на языке записи
     parsed, _ = tutor.answer(req.model_dump())
-    if parsed is None:
-        # формат сломан: возвращаем пустой ответ, проверка засчитает 0
-        return {"diagnosis": "", "hint_steps": [], "check_question": ""}
     return parsed.to_dict()

@@ -1,0 +1,22 @@
+# В образ попадает только то, что копирует Dockerfile. Из GGUF — только models/model.gguf.
+.git
+.github
+.venv
+.pytest_cache
+**/__pycache__
+**/*.pyc
+reports
+bench_results.json
+BENCH_REPORT.md
+docs
+kaggle
+scripts
+tests
+base
+data/*
+!data/train.csv
+models/*
+!models/model.gguf
+*.safetensors
+*.imatrix
+.env

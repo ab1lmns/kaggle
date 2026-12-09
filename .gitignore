@@ -1,8 +1,16 @@
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 bench_results.json
+reports/
 models/*
 !models/.gitkeep
 *.gguf
 *.safetensors
+*.imatrix
+data/synthetic*.jsonl
+data/sft/
+.env
+dist/
+.DS_Store
