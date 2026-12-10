@@ -9,7 +9,7 @@ Qwen3.5-0.8B, дообученная командой · работает офл
 ![Qwen3.5-0.8B](https://img.shields.io/badge/модель-Qwen3.5--0.8B-6f42c1?style=for-the-badge)
 ![CPU only](https://img.shields.io/badge/CPU-4%20ядра%20·%208%20ГБ-2ea44f?style=for-the-badge)
 ![Утечки 0%](https://img.shields.io/badge/утечки%20ответа-0%25-success?style=for-the-badge)
-![Скорость](https://img.shields.io/badge/скорость-~51%20tok%2Fs-orange?style=for-the-badge)
+![Скорость](https://img.shields.io/badge/скорость-~44%20tok%2Fs%20(CPU)-orange?style=for-the-badge)
 ![ru kk](https://img.shields.io/badge/языки-ru%20%7C%20kk-blue?style=for-the-badge)
 
 *Хакатон **AI for Education**, 9–11 декабря 2026*
@@ -55,17 +55,19 @@ Qwen3.5-0.8B, дообученная командой · работает офл
 <td align="center"><h2>0%</h2>утечек ответа</td>
 <td align="center"><h2>100%</h2>валидный JSON</td>
 <td align="center"><h2>100%</h2>язык соблюдён</td>
-<td align="center"><h2>~51</h2>tok/s на CPU</td>
-<td align="center"><h2>~2,5 с</h2>на ответ<br><sub>лимит 10 с</sub></td>
+<td align="center"><h2>~44</h2>tok/s на CPU<br><sub>формула жюри</sub></td>
+<td align="center"><h2>~2,7 с</h2>на ответ<br><sub>лимит 10 с</sub></td>
 </tr>
 </table>
 
-Замер в Docker в лимитах ТЗ (`--cpus=4 --memory=8g`) на `data/check.csv`, 100 задач.
+Модель v1.0 (Q8_0). Официальный `bench/run_bench.py` на `data/check.csv` (100 задач) против сервиса, запущенного как в образе: только CPU, 4 потока, те же флаги llama-server (Mac M-серии). Скорость — по формуле жюри: токены ответа (токенизатор Qwen3.5) / полное время ответа, медиана. На эталонном x86-сервере жюри цифра будет другой.
+
+Docker-образ отдельно проверен в условиях ТЗ: `--network none --read-only --tmpfs /tmp --cpus=4 --memory=8g` — стартует за ~10 с, отвечает без сети, ~0,35 ГБ RAM. (Скорость в Docker на Mac не показательна: образ x86 работает через эмуляцию.)
 
 | Метрика | Значение |
 |---|---|
 | Похожесть на эталон (chrF), знакомые темы | **99,9** |
-| Похожесть на эталон (chrF), 8 незнакомых тем | 47,4 |
+| Похожесть на эталон (chrF), 8 незнакомых тем (`holdout_topics.csv`, 80 задач) | 47,4 |
 | Чистых ответов с первой попытки, незнакомые темы | 94% |
 | Оценка LLM-судьи | _TODO_ |
 
@@ -112,11 +114,11 @@ flowchart TD
 |---|---:|---:|---|
 | `data/train.csv` | 2 000 | 45 | 🏛️ официальные данные |
 | `data/train_extra.csv` | 5 842 | 58 | ✨ синтетика команды, 50 новых тем |
-| `data/train_topics.csv` | 2 345 | 42 | ✨ синтетика команды, ещё 42 новые темы |
+| `data/train_topics.csv` | 2 345 | 42 | ✨ синтетика команды, ещё 42 новые темы (`scripts/gen_topics.py`) — для модели v2 |
 | `data/holdout_topics.csv` | 400 | 8 | 🔒 **не в обучении**: проверка на незнакомых темах |
 | `data/check.csv` | 100 | 45 | 🔒 официальная проверка, не в обучении |
 
-**Итого ~10 170 примеров для обучения**, русский и казахский поровну, ~30% ответов ученика верные.
+**Модель v1.0** обучена на `train.csv` + `train_extra.csv`: **7 823 примера** после фильтров. **Модель v2** (обучается) — плюс `train_topics.csv`: **10 168 примеров**. Русский и казахский поровну, ~30% ответов ученика верные.
 
 <details>
 <summary><b>🔬 Как сделана синтетика</b> (нажми, чтобы раскрыть)</summary>
@@ -144,7 +146,7 @@ flowchart TD
 
 ## 🏋️ Обучение
 
-📓 Ноутбук: [`kaggle/train_qwen35_gguf.ipynb`](kaggle/train_qwen35_gguf.ipynb) · Kaggle GPU T4 ×2 · открытая версия: _TODO: ссылка_
+📓 Ноутбук: [`kaggle/train_qwen35_gguf.ipynb`](kaggle/train_qwen35_gguf.ipynb) · Kaggle GPU T4 ×2 · открытая версия: https://www.kaggle.com/code/ab1lmns/tutor-qwen35-sft
 
 ```mermaid
 flowchart LR
@@ -185,7 +187,7 @@ flowchart LR
 
 | Что сделали | Эффект |
 |---|---|
-| 🚀 Flash attention (`--flash-attn on`) | **41 → 51 tok/s** |
+| 🚀 Flash attention (`--flash-attn on`) | **41 → 51 tok/s** (модель без сервиса, CPU 4 потока) |
 | ✂️ `FEWSHOT_K=0`: дообученной модели примеры не нужны | промпт короче |
 | 📏 Контекст 2048 вместо 4096, 4 потока, один слот | меньше памяти и накладных расходов |
 | ♻️ Кэш системного промпта через контрольные точки контекста | повтор генерации почти бесплатный |
@@ -198,7 +200,7 @@ flowchart LR
 
 ```bash
 # 1. Скачать model.gguf из релиза в models/model.gguf
-#    Релиз: TODO ссылка
+#    Релиз: https://github.com/ab1lmns/kaggle/releases/latest
 
 # 2. Собрать и запустить в лимитах ТЗ
 make docker-build
