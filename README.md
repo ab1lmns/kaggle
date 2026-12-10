@@ -56,7 +56,7 @@ Qwen3.5-0.8B, дообученная командой · работает офл
 <td align="center"><h2>100%</h2>валидный JSON</td>
 <td align="center"><h2>100%</h2>язык соблюдён</td>
 <td align="center"><h2>44–48</h2>tok/s на CPU<br><sub>формула жюри</sub></td>
-<td align="center"><h2>~2,7 с</h2>на ответ<br><sub>лимит 10 с</sub></td>
+<td align="center"><h2>~2,9 с</h2>на ответ<br><sub>лимит 10 с</sub></td>
 </tr>
 </table>
 
