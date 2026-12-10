@@ -9,7 +9,7 @@ Qwen3.5-0.8B, дообученная командой · работает офл
 ![Qwen3.5-0.8B](https://img.shields.io/badge/модель-Qwen3.5--0.8B-6f42c1?style=for-the-badge)
 ![CPU only](https://img.shields.io/badge/CPU-4%20ядра%20·%208%20ГБ-2ea44f?style=for-the-badge)
 ![Утечки 0%](https://img.shields.io/badge/утечки%20ответа-0%25-success?style=for-the-badge)
-![Скорость](https://img.shields.io/badge/скорость-~44%20tok%2Fs%20(CPU)-orange?style=for-the-badge)
+![Скорость](https://img.shields.io/badge/скорость-44--48%20tok%2Fs%20(CPU)-orange?style=for-the-badge)
 ![ru kk](https://img.shields.io/badge/языки-ru%20%7C%20kk-blue?style=for-the-badge)
 
 *Хакатон **AI for Education**, 9–11 декабря 2026*
@@ -55,7 +55,7 @@ Qwen3.5-0.8B, дообученная командой · работает офл
 <td align="center"><h2>0%</h2>утечек ответа</td>
 <td align="center"><h2>100%</h2>валидный JSON</td>
 <td align="center"><h2>100%</h2>язык соблюдён</td>
-<td align="center"><h2>~44</h2>tok/s на CPU<br><sub>формула жюри</sub></td>
+<td align="center"><h2>44–48</h2>tok/s на CPU<br><sub>формула жюри</sub></td>
 <td align="center"><h2>~2,7 с</h2>на ответ<br><sub>лимит 10 с</sub></td>
 </tr>
 </table>
