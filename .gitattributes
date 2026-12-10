@@ -1,0 +1,2 @@
+# entrypoint.sh must keep LF: with CRLF the container fails to start on Windows checkouts
+*.sh text eol=lf
