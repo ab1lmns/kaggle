@@ -26,6 +26,8 @@ has_flag "--checkpoint-min-step" && EXTRA+=(--checkpoint-min-step 0)
 has_flag "--ctx-checkpoints"     && EXTRA+=(--ctx-checkpoints 8)
 has_flag "--cache-reuse"         && EXTRA+=(--cache-reuse 64)  # для обычных трансформеров
 has_flag "--reasoning "          && EXTRA+=(--reasoning off)    # thinking выключен и на сервере
+# Flash attention явно: на CPU, 4 потока, check.csv: on 51 tok/s против off 41 (ответы те же)
+has_flag "--flash-attn"          && EXTRA+=(--flash-attn on)
 
 "${LLAMA_BIN}" -m "${MODEL_PATH}" --host 127.0.0.1 --port 8081 \
   -t "${LLAMA_THREADS}" -tb "${LLAMA_THREADS}" -c "${LLAMA_CTX:-2048}" -np 1 \

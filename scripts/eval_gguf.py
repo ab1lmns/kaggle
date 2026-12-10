@@ -53,7 +53,7 @@ def start_server(bin_path: str, model: str, port: int, threads: int) -> subproce
     proc = subprocess.Popen([bin_path, "-m", model, "--host", "127.0.0.1", "--port", str(port),
                              "-t", str(threads), "-tb", str(threads), "-c", "2048", "-np", "1",
                              "--checkpoint-min-step", "0", "--ctx-checkpoints", "8",
-                             "--reasoning", "off"],
+                             "--reasoning", "off", *os.getenv("EVAL_EXTRA_ARGS", "").split()],
                             stdout=subprocess.DEVNULL, stderr=open(LOG, "w"))
     for _ in range(600):
         if proc.poll() is not None:
@@ -80,6 +80,7 @@ def evaluate(model: str, rows: list[dict], args) -> dict:
     try:
         tutor = Tutor("llamacpp", fewshot_k=0)
         clean, scores, tok_s, lat, ok_json, leak, lang = 0, [], [], [], 0, 0, 0
+        ntok, pms, gms, pn = [], [], [], []
         for row in rows:
             t0 = time.perf_counter()
             ans, _ = tutor.answer(row)
@@ -91,13 +92,18 @@ def evaluate(model: str, rows: list[dict], args) -> dict:
             scores.append(chrf(text, " ".join([ref["diagnosis"], *ref["hint_steps"], ref["check_question"]])))
             n_tok = tutor.backend.last_timings.get("predicted_n", 0)
             tok_s.append(n_tok / el if el else 0)
+            tm = tutor.backend.last_timings
+            ntok.append(n_tok); pn.append(tm.get("prompt_n", 0))
+            pms.append(tm.get("prompt_ms", 0)); gms.append(tm.get("predicted_ms", 0))
             ok_json += bool(ans.diagnosis and ans.hint_steps)
             leak += (not is_same_answer(row["student_answer"], row["correct_answer"])
                      and leaks_answer(text, row["correct_answer"], row["task"]))
             lang += looks_kazakh(text) == (row["language"] == "kk")
         n = len(rows)
         res = {"model": model, "size_mb": round(Path(model).stat().st_size / 2**20),
-               "clean": clean / n, "chrf": statistics.mean(scores), "tok_s": statistics.median(tok_s),
+               "clean": clean / n, "chrf": statistics.mean(scores), "tok_s": statistics.median(tok_s), "tokens_med": statistics.median(ntok),
+               "prompt_tok_med": statistics.median(pn), "prompt_ms_med": statistics.median(pms),
+               "gen_ms_med": statistics.median(gms), "lat_med": statistics.median(lat), "lat_max": max(lat),
                "latency_avg": statistics.mean(lat), "json": ok_json / n, "leak": leak / n,
                "lang": lang / n, "retries": tutor.stats["retries"]}
         res["quality"] = res["chrf"] + 20 * res["clean"]
